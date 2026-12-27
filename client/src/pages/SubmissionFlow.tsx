@@ -23,7 +23,8 @@ export function SubmissionFlow() {
   const [submitError, setSubmitError] = useState('');
   const [confirmChecked, setConfirmChecked] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
-const [teamVerified, setTeamVerified] = useState(false);
+  const [teamVerified, setTeamVerified] = useState(false);
+  const [deadlinePopup, setDeadlinePopup] = useState<string | null>(null);
 
   const methods = useForm<FullSubmissionData>({
     resolver: zodResolver(fullSubmissionSchema),
@@ -106,6 +107,7 @@ const [teamVerified, setTeamVerified] = useState(false);
     if (!file) return;
     setIsSubmitting(true);
     setSubmitError('');
+    setDeadlinePopup(null);
     try {
       const data = getValues();
       const formData = new FormData();
@@ -115,7 +117,18 @@ const [teamVerified, setTeamVerified] = useState(false);
       const res = await submitForm(formData);
       navigate(`/success/${res.submissionId}`);
     } catch (err: any) {
-      setSubmitError(err.response?.data?.error || 'Failed to submit. Please try again.');
+      const status = err.response?.status;
+      const errMsg: string = err.response?.data?.error || 'Failed to submit. Please try again.';
+      const isDeadlineError =
+        status === 403 ||
+        errMsg.toLowerCase().includes('deadline') ||
+        errMsg.toLowerCase().includes('closed');
+
+      if (isDeadlineError) {
+        setDeadlinePopup('Cannot submit past the deadline.');
+      } else {
+        setSubmitError(errMsg);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -328,18 +341,42 @@ AI for EDTECH/FINTECH/HEALTHTECH
   };
 
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100 flex flex-col">
+    <div className="min-h-screen text-slate-100 flex flex-col">
       <Header />
       <main className="flex-1 max-w-2xl w-full mx-auto p-6">
         <ProgressBar currentStep={currentStep} steps={steps} />
         
         <FormProvider {...methods}>
-          <div className="mt-8 mb-20">
+          <div className="mt-8 mb-24">
             {renderStep()}
           </div>
         </FormProvider>
 
-        <div className="fixed bottom-0 left-0 right-0 bg-gray-950 border-t border-gray-800 p-4">
+        {/* Pop-up Bubble for Deadline Error */}
+        {deadlinePopup && (
+          <div
+            role="alert"
+            className="fixed bottom-24 left-1/2 z-50 animate-pop-in max-w-md w-[calc(100%-2rem)]"
+          >
+            <div className="flex items-center justify-between gap-3 px-5 py-3.5 rounded-2xl bg-slate-900/95 backdrop-blur-md border border-amber-400/50 shadow-2xl shadow-black/60 text-amber-200">
+              <div className="flex items-center gap-3">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 flex-shrink-0 font-bold text-sm">
+                  !
+                </span>
+                <p className="text-sm font-semibold">{deadlinePopup}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeadlinePopup(null)}
+                className="text-slate-400 hover:text-white text-xs font-medium px-2 py-1 rounded-lg hover:bg-slate-800 transition-colors"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="fixed bottom-0 left-0 right-0 bg-[#070B14]/90 backdrop-blur-md border-t border-slate-800/80 p-4">
           <div className="max-w-2xl mx-auto flex justify-between">
             {currentStep > 1 ? (
               <button

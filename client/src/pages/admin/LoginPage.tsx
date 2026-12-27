@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../../hooks/useAuth';
 
 export function LoginPage() {
@@ -18,48 +18,52 @@ export function LoginPage() {
       await login(email, password);
       navigate('/admin');
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Invalid credentials');
+      setError(err.response?.data?.error || err.response?.data?.message || 'Invalid credentials');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center p-6">
-      <div className="max-w-md w-full bg-gray-900 border border-gray-800 rounded-2xl p-8 shadow-2xl">
+    <div className="min-h-screen flex items-center justify-center p-6">
+      <div className="max-w-md w-full bg-slate-900/60 backdrop-blur-md border border-slate-800/80 rounded-2xl p-8 shadow-2xl shadow-black/40">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-100">Admin Login</h1>
-          <p className="text-brand-500 mt-2 font-medium">CodeMerge V2.0</p>
+          <h1 className="text-3xl font-extrabold bg-gradient-to-r from-brand-300 to-accent-400 bg-clip-text text-transparent">
+            Admin Login
+          </h1>
+          <p className="text-slate-400 mt-2 text-sm font-medium">CodeMerge V2.0 Portal</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1">Email</label>
+            <label className="block text-sm font-medium text-slate-300 mb-1.5">Email</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-gray-800 border border-gray-700 rounded-lg p-3 text-gray-100 focus:ring-2 focus:ring-brand-500 outline-none"
+              className="w-full"
+              placeholder="admin@codemerge.dev"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1">Password</label>
+            <label className="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
             <input
               type="password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-gray-800 border border-gray-700 rounded-lg p-3 text-gray-100 focus:ring-2 focus:ring-brand-500 outline-none"
+              className="w-full"
+              placeholder="••••••••"
             />
           </div>
 
-          {error && <p className="text-sm text-red-500">{error}</p>}
+          {error && <p className="text-sm text-rose-400">{error}</p>}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-lg transition-colors disabled:opacity-50 flex justify-center items-center"
+            className="w-full btn-primary flex justify-center items-center"
           >
             {loading ? (
               <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
@@ -71,6 +75,12 @@ export function LoginPage() {
             )}
           </button>
         </form>
+
+        <div className="mt-6 text-center">
+          <Link to="/" className="text-xs text-slate-400 hover:text-brand-300 transition-colors">
+            ← Back to Submission Portal
+          </Link>
+        </div>
       </div>
     </div>
   );

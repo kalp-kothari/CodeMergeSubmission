@@ -124,6 +124,7 @@ async function main() {
 ];
 
   for (const teamName of teamNames) {
+    const isTestTeam = teamName === 'Test Dummy';
     const team = await prisma.team.upsert({
       where: {
         eventId_teamName: {
@@ -131,10 +132,11 @@ async function main() {
           teamName,
         },
       },
-      update: {},
+      update: isTestTeam ? { leaderEmail: 'test@codemerge.dev' } : {},
       create: {
         eventId: event.id,
         teamName,
+        ...(isTestTeam ? { leaderEmail: 'test@codemerge.dev' } : {}),
         isEligible: true,
       },
     });
