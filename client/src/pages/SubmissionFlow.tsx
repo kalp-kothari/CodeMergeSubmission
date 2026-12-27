@@ -72,13 +72,16 @@ export function SubmissionFlow() {
       setCurrentStep(3);
     } else {
       setTeamVerified(false);
-      setSubmitError('Team details could not be verified. Please check your details or contact an admin.');
+      setSubmitError(
+        response.data.error ||
+        'Either the selected team or the email entered does not match the team leader\'s registered details.'
+      );
     }
   } catch (err: any) {
     setTeamVerified(false);
     setSubmitError(
       err.response?.data?.error ||
-      'Team details could not be verified. Please check your details or contact an admin.'
+      'Either the selected team or the email entered does not match the team leader\'s registered details.'
     );
   } finally {
     setIsVerifying(false);
@@ -212,6 +215,16 @@ onChange={(val) => {
                 />
                 {errors.leaderContact && <p className="mt-1 text-sm text-red-500">{errors.leaderContact.message}</p>}
               </div>
+
+              {submitError && (
+                <div
+                  role="alert"
+                  className="p-4 bg-rose-500/10 border border-rose-500/40 rounded-xl text-rose-300 text-sm"
+                >
+                  <p className="font-semibold text-rose-200 mb-0.5">Verification Failed</p>
+                  <p>{submitError}</p>
+                </div>
+              )}
             </div>
           </div>
         );

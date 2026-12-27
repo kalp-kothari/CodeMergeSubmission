@@ -27,7 +27,7 @@ export const verifyTeamLeader = async (
     if (!teamId || !leaderEmail) {
       return res.status(400).json({
         verified: false,
-        error: 'Team details could not be verified.',
+        error: 'Please select your team and enter the team leader email.',
       });
     }
 
@@ -36,14 +36,22 @@ export const verifyTeamLeader = async (
         id: teamId,
       },
       select: {
+        teamName: true,
         leaderEmail: true,
       },
     });
 
-    if (!team || !team.leaderEmail) {
+    if (!team) {
+      return res.status(404).json({
+        verified: false,
+        error: 'Selected team was not found. Please select a valid team from the list.',
+      });
+    }
+
+    if (!team.leaderEmail) {
       return res.status(403).json({
         verified: false,
-        error: 'Team details could not be verified.',
+        error: `No team leader email is registered for "${team.teamName}". Please contact an organizer.`,
       });
     }
 
@@ -54,7 +62,7 @@ export const verifyTeamLeader = async (
     if (!verified) {
       return res.status(403).json({
         verified: false,
-        error: 'Team details could not be verified.',
+        error: `The email entered does not match the team leader's registered email for "${team.teamName}". Please check either the selected team or the team leader email.`,
       });
     }
 
